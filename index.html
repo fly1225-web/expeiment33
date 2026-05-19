@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>矩阵乘法 - MATLAB 实验</title>
+    <style>
+        :root {
+            --bg: #f5f6fa;
+            --card-bg: #ffffff;
+            --text: #2d3436;
+            --text-secondary: #636e72;
+            --primary: #0984e3;
+            --primary-light: #dfe6fd;
+            --accent: #e17055;
+            --border: #e0e5ec;
+            --code-bg: #1e1e2e;
+            --code-text: #cdd6f4;
+            --keyword: #cba6f7;
+            --string: #a6e3a1;
+            --comment: #6c7086;
+            --function: #89b4fa;
+            --number: #fab387;
+            --operator: #89dceb;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.1);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 8px rgba(0, 0, 0, 0.04);
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.92);
+        }
+        .navbar .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar .logo .icon-matrix {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            background: var(--primary-light);
+            border-radius: 10px;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+        .navbar .badge {
+            font-size: 0.78rem;
+            background: #f0f4ff;
+            color: #5b7fdb;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem 2.2rem;
+            margin-bottom: 1.8rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+        .card h2 {
+            font-size: 1.35rem;
+            margin-bottom: 1.2rem;
+            color: #1a1a2e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid #f0f0f5;
+        }
+        .card h2 .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .card h3 {
+            font-size: 1.05rem;
+            margin: 1.2rem 0 0.6rem;
+            color: #3a3a50;
+        }
+        .card p {
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+            font-size: 0.98rem;
+        }
+        .card ul,
+        .card ol {
+            margin-left: 1.4rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+        }
+        .card li {
+            margin-bottom: 0.4rem;
+        }
+
+        .code-block {
+            background: var(--code-bg);
+            border-radius: var(--radius-sm);
+            padding: 1.4rem 1.6rem;
+            overflow-x: auto;
+            position: relative;
+            margin: 1rem 0;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.25);
+            font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.88rem;
+            line-height: 1.75;
+            color: var(--code-text);
+        }
+        .code-block .kw {
+            color: #cba6f7;
+        }
+        .code-block .str {
+            color: #a6e3a1;
+        }
+        .code-block .cm {
+            color: #6c7086;
+            font-style: italic;
+        }
+        .code-block .fn {
+            color: #89b4fa;
+        }
+        .code-block .num {
+            color: #fab387;
+        }
+        .code-block .op {
+            color: #89dceb;
+        }
+        .code-block .bracket {
+            color: #f9e2af;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #cdd6f4;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .matrix-grid {
+                grid-template-columns: 1fr;
+            }
+            .navbar {
+                padding: 0 1rem;
+            }
+            .card {
+                padding: 1.4rem;
+            }
+        }
+        .matrix-input-group {
+            background: #fafbfd;
+            border-radius: var(--radius-sm);
+            padding: 1.2rem 1.4rem;
+            border: 2px dashed #dfe6ed;
+            transition: var(--transition);
+        }
+        .matrix-input-group:focus-within {
+            border-color: var(--primary);
+            background: #f8faff;
+        }
+        .matrix-input-group label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #4a4a60;
+        }
+        .matrix-input-group .dims {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 0.7rem;
+            font-size: 0.82rem;
+            color: #888;
+        }
+        .matrix-input-group .dims input {
+            width: 50px;
+            padding: 5px 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.82rem;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        .matrix-input-group .dims input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(9, 132, 227, 0.12);
+        }
+        .matrix-input-group textarea {
+            width: 100%;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            padding: 10px 12px;
+            border: 1px solid #dce3ea;
+            border-radius: 8px;
+            resize: vertical;
+            min-height: 90px;
+            background: #fff;
+            transition: var(--transition);
+            line-height: 1.6;
+        }
+        .matrix-input-group textarea:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(9, 132, 227, 0.08);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        .btn {
+            padding: 10px 22px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            letter-spacing: 0.3px;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(9, 132, 227, 0.35);
+        }
+        .btn-primary:hover {
+            background: #0773c5;
+            box-shadow: 0 6px 20px rgba(9, 132, 227, 0.45);
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .btn-outline:hover {
+            background: var(--primary-light);
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.78rem;
+        }
+
+        .result-box {
+            background: #f9fafb;
+            border-radius: var(--radius-sm);
+            padding: 1.2rem 1.5rem;
+            margin-top: 1rem;
+            border: 1px solid #e8ecf2;
+            min-height: 50px;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: #2d3436;
+            transition: var(--transition);
+        }
+        .result-box.error {
+            background: #fff5f5;
+            border-color: #ffc9c9;
+            color: #c0392b;
+        }
+        .result-box.success {
+            background: #f5fff8;
+            border-color: #b7e4c7;
+        }
+
+        .matrix-table {
+            border-collapse: collapse;
+            margin: 0.8rem 0;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+        }
+        .matrix-table td {
+            padding: 8px 14px;
+            text-align: center;
+            border: 1px solid #dce3ea;
+            min-width: 40px;
+            background: #fff;
+        }
+        .matrix-table .bracket-left,
+        .matrix-table .bracket-right {
+            border: none;
+            font-size: 2rem;
+            padding: 0 4px;
+            background: transparent;
+            color: #555;
+            font-weight: 300;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #f0f4ff;
+            color: #4a6dcf;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            margin-right: 4px;
+        }
+        .tag.warn {
+            background: #fff8f0;
+            color: #d4792a;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: #aaa;
+            font-size: 0.82rem;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .highlight {
+            background: #fffde7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <span class="icon-matrix">⎣⎡</span>
+            矩阵乘法实验
+        </div>
+        <span class="badge">MATLAB 仿真</span>
+    </nav>
+
+    <div class="container">
+
+        <!-- 第一部分：实验目的与原理 -->
+        <div class="card" id="theory">
+            <h2><span class="dot"></span>一、实验目的与原理</h2>
+            <p>
+                <strong>实验目的：</strong>掌握 MATLAB 中矩阵乘法的基本操作，理解矩阵乘法的数学定义、
+                维度约束条件以及 <span class="highlight">普通乘法 <code>*</code></span> 的用法。
+            </p>
+            <h3>📐 矩阵乘法定义</h3>
+            <p>
+                设矩阵 <strong>A</strong> 为 <em>m × p</em> 矩阵，矩阵 <strong>B</strong> 为 <em>p × n</em> 矩阵，
+                则乘积 <strong>C = A × B</strong> 是一个 <em>m × n</em> 矩阵，其中：
+            </p>
+            <p style="text-align:center; font-size:1.05rem; background:#f8faff; padding:12px; border-radius:8px;">
+                <strong>C(i, j) = Σ<sub>k=1</sub><sup>p</sup> A(i, k) · B(k, j)</strong>
+            </p>
+            <p>
+                ⚠️ <strong>维度约束：</strong>A 的列数必须等于 B 的行数，否则乘法无法进行。
+                MATLAB 中使用 <code>*</code> 运算符执行矩阵乘法。
+            </p>
+            <h3>🔬 实验环境</h3>
+            <ul>
+                <li>软件：MATLAB R2022b / GNU Octave（兼容）</li>
+                <li>操作系统：Windows 11 / macOS / Linux</li>
+                <li>本页面提供 <strong>JavaScript 在线模拟</strong>，可即时验证矩阵乘法</li>
+            </ul>
+        </div>
+
+        <!-- 第二部分：MATLAB 代码示例 -->
+        <div class="card" id="matlab-code">
+            <h2><span class="dot"></span>二、MATLAB 代码示例</h2>
+            <p>以下代码演示了矩阵乘法的基本操作，可直接在 MATLAB 命令窗口或脚本中运行。</p>
+            <h3>示例 1：基本矩阵乘法</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this, 'code1')">📋 复制</button>
+                <code id="code1">
+                    <span class="cm">% ===== 矩阵乘法实验 =====</span>
+                    <span class="kw">clc</span>; <span class="kw">clear</span>; <span class="kw">close all</span>;
+
+                    <span class="cm">% 定义矩阵 A (3×2) 和 B (2×4)</span>
+                    A = <span class="bracket">[</span><span class="num">1</span>, <span class="num">2</span>;
+                    <span class="num">3</span>, <span class="num">4</span>;
+                    <span class="num">5</span>, <span class="num">6</span><span class="bracket">]</span>;  <span class="cm">% 3行2列</span>
+                    B = <span class="bracket">[</span><span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>;
+                    <span class="num">5</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">8</span><span class="bracket">]</span>;  <span class="cm">% 2行4列</span>
+
+                    <span class="cm">% 矩阵乘法</span>
+                    C = A <span class="op">*</span> B;  <span class="cm">% 结果: 3×4 矩阵</span>
+
+                    <span class="cm">% 显示结果</span>
+                    <span class="fn">disp</span>(<span class="str">'矩阵 C = A * B :'</span>);
+                    <span class="fn">disp</span>(C);
+
+                    <span class="cm">% 验证维度</span>
+                    <span class="fn">fprintf</span>(<span class="str">'A 维度: %d×%d<span class="kw">\n</span>'</span>, <span class="fn">size</span>(A));
+                    <span class="fn">fprintf</span>(<span class="str">'B 维度: %d×%d<span class="kw">\n</span>'</span>, <span class="fn">size</span>(B));
+                    <span class="fn">fprintf</span>(<span class="str">'C 维度: %d×%d<span class="kw">\n</span>'</span>, <span class="fn">size</span>(C));
+                </code>
+            </div>
+
+            <h3>示例 2：特殊矩阵运算</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this, 'code2')">📋 复制</button>
+                <code id="code2">
+                    <span class="cm">% ===== 单位矩阵与逆矩阵 =====</span>
+                    M = <span class="bracket">[</span><span class="num">4</span>, <span class="num">7</span>;
+                    <span class="num">2</span>, <span class="num">6</span><span class="bracket">]</span>;         <span class="cm">% 2×2 方阵</span>
+                    I = <span class="fn">eye</span>(<span class="num">2</span>);           <span class="cm">% 2×2 单位矩阵</span>
+
+                    <span class="cm">% M * I = M (单位矩阵性质)</span>
+                    <span class="fn">disp</span>(<span class="str">'M * I ='</span>);
+                    <span class="fn">disp</span>(M <span class="op">*</span> I);
+
+                    <span class="cm">% 逆矩阵</span>
+                    M_inv = <span class="fn">inv</span>(M);
+                    <span class="fn">disp</span>(<span class="str">'M 的逆矩阵:'</span>);
+                    <span class="fn">disp</span>(M_inv);
+
+                    <span class="cm">% 验证: M * M_inv = I</span>
+                    <span class="fn">disp</span>(<span class="str">'M * M_inv ≈ I :'</span>);
+                    <span class="fn">disp</span>(M <span class="op">*</span> M_inv);
+                </code>
+            </div>
+        </div>
+
+        <!-- 第三部分：交互式计算器 -->
+        <div class="card" id="calculator">
+            <h2><span class="dot"></span>三、在线矩阵乘法计算器</h2>
+            <p>在下方输入矩阵，点击计算按钮即可验证矩阵乘法。</p>
+            <span class="tag">实时计算</span>
+            <span class="tag warn">维度自动检测</span>
+
+            <div class="matrix-grid">
+                <div class="matrix-input-group">
+                    <label>📘 矩阵 A</label>
+                    <div class="dims">
+                        行数: <input type="number" id="rowsA" value="2" min="1" max="10" onchange="updatePlaceholder('A')">
+                        列数: <input type="number" id="colsA" value="3" min="1" max="10" onchange="updatePlaceholder('A')">
+                    </div>
+                    <textarea id="matrixA" placeholder="1, 2, 3&#10;4, 5, 6">1, 2, 3
+                        4, 5, 6</textarea>
+                        <p style="font-size:0.7rem;color:#999;margin-top:4px;">用逗号或空格分隔，每行一个换行</p>
+                    </div>
+                    <div class="matrix-input-group">
+                        <label>📙 矩阵 B</label>
+                        <div class="dims">
+                            行数: <input type="number" id="rowsB" value="3" min="1" max="10" onchange="updatePlaceholder('B')">
+                            列数: <input type="number" id="colsB" value="2" min="1" max="10" onchange="updatePlaceholder('B')">
+                        </div>
+                        <textarea id="matrixB" placeholder="7, 8&#10;9, 10&#10;11, 12">7, 8
+                            9, 10
+                            11, 12</textarea>
+                            <p style="font-size:0.7rem;color:#999;margin-top:4px;">用逗号或空格分隔，每行一个换行</p>
+                        </div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn-primary" onclick="computeMultiply()">🔢 矩阵乘法 A * B</button>
+                        <button class="btn btn-sm btn-outline" onclick="clearAll()">🔄 清空结果</button>
+                        <button class="btn btn-sm btn-outline" onclick="loadExample()">📥 加载示例</button>
+                    </div>
+
+                    <div id="resultArea" class="result-box" style="margin-top:1.2rem;">
+                        <span style="color:#aaa;">等待计算…</span>
+                    </div>
+                    <div id="dimInfo" style="font-size:0.78rem;color:#888;margin-top:6px;"></div>
+                </div>
+
+                <!-- 第四部分：实验结果与分析 -->
+                <div class="card" id="analysis">
+                    <h2><span class="dot"></span>四、实验结果与分析</h2>
+                    <h3>✅ 典型运行结果（MATLAB 输出）</h3>
+                    <div class="code-block" style="background:#f5f6fa;color:#2d3436;box-shadow:none;">
+                        <code>
+                            >> 矩阵 C = A * B :
+                            C =
+                            &nbsp;&nbsp;&nbsp;&nbsp;11&nbsp;&nbsp;&nbsp;&nbsp;14&nbsp;&nbsp;&nbsp;&nbsp;17&nbsp;&nbsp;&nbsp;&nbsp;20
+                            &nbsp;&nbsp;&nbsp;&nbsp;23&nbsp;&nbsp;&nbsp;&nbsp;30&nbsp;&nbsp;&nbsp;&nbsp;37&nbsp;&nbsp;&nbsp;&nbsp;44
+                            &nbsp;&nbsp;&nbsp;&nbsp;35&nbsp;&nbsp;&nbsp;&nbsp;46&nbsp;&nbsp;&nbsp;&nbsp;57&nbsp;&nbsp;&nbsp;&nbsp;68
+
+                            A 维度: 3×2
+                            B 维度: 2×4
+                            C 维度: 3×4
+                        </code>
+                    </div>
+                    <h3>📊 分析要点</h3>
+                    <ol>
+                        <li><strong>维度变化：</strong>A(3×2) × B(2×4) → C(3×4)，中间维度 2 被"消耗"。</li>
+                        <li><strong>计算量：</strong>结果矩阵每个元素需要 p 次乘法和 (p-1) 次加法，总计 m×n×p 次乘法。</li>
+                        <li><strong>不可交换性：</strong>一般情况下 A×B ≠ B×A，甚至 B×A 可能因维度不匹配而无法计算。</li>
+                        <li><strong>单位矩阵：</strong>A × I = I × A = A（当维度匹配时）。</li>
+                    </ol>
+                </div>
+
+                <!-- 第五部分：常见错误与注意事项 -->
+                <div class="card" id="notes">
+                    <h2><span class="dot"></span>五、常见错误与注意事项</h2>
+                    <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+                        <thead>
+                            <tr style="background:#f8faff;">
+                                <th style="padding:10px;text-align:left;border-bottom:2px solid #e0e5ec;">错误现象</th>
+                                <th style="padding:10px;text-align:left;border-bottom:2px solid #e0e5ec;">原因</th>
+                                <th style="padding:10px;text-align:left;border-bottom:2px solid #e0e5ec;">解决方法</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding:10px;border-bottom:1px solid #eee;"><code>Error using *<br>Inner matrix dimensions must agree.</code></td>
+                                <td style="padding:10px;border-bottom:1px solid #eee;">A 的列数 ≠ B 的行数</td>
+                                <td style="padding:10px;border-bottom:1px solid #eee;">检查维度，使用 <code>size()</code> 确认</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:10px;">结果与预期不符</td>
+                                <td style="padding:10px;">乘法顺序错误（A*B 与 B*A 不同）</td>
+                                <td style="padding:10px;">确认矩阵顺序，注意不可交换性</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>📚 矩阵乘法 MATLAB 实验 · 交互式学习页面 | 适用于数学建模与线性代数课程</p>
+                <p style="margin-top:4px;">矩阵乘法定义：C(i,j) = Σ A(i,k) · B(k,j) &nbsp;|&nbsp; 维度条件：A(m×p) × B(p×n) = C(m×n)</p>
+            </div>
+
+            <script>
+                function parseMatrix(text, expectedRows, expectedCols) {
+                    const lines = text.trim().split('\n').filter(l => l.trim() !== '');
+                    const matrix = [];
+                    for (let line of lines) {
+                        const nums = line.split(/[,\s]+/).filter(s => s.trim() !== '').map(Number);
+                        if (nums.some(isNaN)) return { error: '矩阵包含非数字字符，请检查输入。' };
+                        matrix.push(nums);
+                    }
+                    const colCounts = matrix.map(r => r.length);
+                    const uniqueCols = [...new Set(colCounts)];
+                    if (uniqueCols.length > 1) {
+                        return { error: '矩阵各行列数不一致，请检查。' };
+                    }
+                    const actualRows = matrix.length;
+                    const actualCols = matrix[0] ? matrix[0].length : 0;
+                    if (expectedRows && actualRows !== expectedRows) {
+                        return { error: `矩阵行数应为 ${expectedRows}，实际为 ${actualRows}。` };
+                    }
+                    if (expectedCols && actualCols !== expectedCols) {
+                        return { error: `矩阵列数应为 ${expectedCols}，实际为 ${actualCols}。` };
+                    }
+                    return { matrix, rows: actualRows, cols: actualCols, error: null };
+                }
+
+                function matMultiply(A, B) {
+                    const m = A.length;
+                    const p = A[0].length;
+                    const pB = B.length;
+                    const n = B[0].length;
+                    if (p !== pB) return { error: `维度不匹配：A 有 ${p} 列，但 B 有 ${pB} 行。矩阵乘法要求 A的列数 = B的行数。` };
+                    const C = [];
+                    for (let i = 0; i < m; i++) {
+                        C[i] = [];
+                        for (let j = 0; j < n; j++) {
+                            let sum = 0;
+                            for (let k = 0; k < p; k++) {
+                                sum += A[i][k] * B[k][j];
+                            }
+                            C[i][j] = Math.round(sum * 1e10) / 1e10;
+                        }
+                    }
+                    return { matrix: C, rows: m, cols: n, error: null };
+                }
+
+                function formatMatrix(mat) {
+                    if (!mat || mat.length === 0) return '（空矩阵）';
+                    return mat.map(row =>
+                        row.map(v => String(v).padStart(8)).join('  ')
+                    ).join('\n');
+                }
+
+                function getInputs() {
+                    const rowsA = parseInt(document.getElementById('rowsA').value) || 2;
+                    const colsA = parseInt(document.getElementById('colsA').value) || 3;
+                    const rowsB = parseInt(document.getElementById('rowsB').value) || 3;
+                    const colsB = parseInt(document.getElementById('colsB').value) || 2;
+
+                    const textA = document.getElementById('matrixA').value;
+                    const textB = document.getElementById('matrixB').value;
+
+                    const parseA = parseMatrix(textA, rowsA, colsA);
+                    const parseB = parseMatrix(textB, rowsB, colsB);
+
+                    return { parseA, parseB, rowsA, colsA, rowsB, colsB };
+                }
+
+                function computeMultiply() {
+                    const { parseA, parseB } = getInputs();
+                    const resultArea = document.getElementById('resultArea');
+                    const dimInfo = document.getElementById('dimInfo');
+
+                    if (parseA.error) {
+                        resultArea.className = 'result-box error';
+                        resultArea.textContent = '❌ 矩阵A: ' + parseA.error;
+                        dimInfo.textContent = '';
+                        return;
+                    }
+                    if (parseB.error) {
+                        resultArea.className = 'result-box error';
+                        resultArea.textContent = '❌ 矩阵B: ' + parseB.error;
+                        dimInfo.textContent = '';
+                        return;
+                    }
+
+                    const A = parseA.matrix;
+                    const B = parseB.matrix;
+                    const result = matMultiply(A, B);
+
+                    dimInfo.textContent = `矩阵乘法: A(${parseA.rows}×${parseA.cols}) × B(${parseB.rows}×${parseB.cols})`;
+
+                    if (result.error) {
+                        resultArea.className = 'result-box error';
+                        resultArea.textContent = '❌ ' + result.error;
+                    } else {
+                        resultArea.className = 'result-box success';
+                        resultArea.textContent = '✅ 计算结果 (' + result.rows + '×' + result.cols + '):\n\n' + formatMatrix(result.matrix);
+                        dimInfo.textContent += ' → 结果: ' + result.rows + '×' + result.cols;
+                    }
+                }
+
+                function updatePlaceholder(which) {
+                    const rows = parseInt(document.getElementById('rows' + which).value) || 2;
+                    const cols = parseInt(document.getElementById('cols' + which).value) || 3;
+                    const textarea = document.getElementById('matrix' + which);
+                    let placeholder = '';
+                    for (let i = 0; i < Math.min(rows, 5); i++) {
+                        const vals = [];
+                        for (let j = 0; j < Math.min(cols, 6); j++) {
+                            vals.push(i * cols + j + 1);
+                        }
+                        placeholder += vals.join(', ');
+                        if (i < Math.min(rows, 5) - 1) placeholder += '\n';
+                    }
+                    if (rows > 5) placeholder += '\n...';
+                    textarea.placeholder = placeholder;
+                }
+
+                function clearAll() {
+                    document.getElementById('resultArea').className = 'result-box';
+                    document.getElementById('resultArea').textContent = '等待计算…';
+                    document.getElementById('dimInfo').textContent = '';
+                }
+
+                function loadExample() {
+                    document.getElementById('rowsA').value = 3;
+                    document.getElementById('colsA').value = 2;
+                    document.getElementById('rowsB').value = 2;
+                    document.getElementById('colsB').value = 4;
+                    document.getElementById('matrixA').value = '1, 2\n3, 4\n5, 6';
+                    document.getElementById('matrixB').value = '1, 2, 3, 4\n5, 6, 7, 8';
+                    clearAll();
+                    document.getElementById('resultArea').textContent = '✅ 示例已加载，点击"矩阵乘法"按钮查看结果。';
+                    document.getElementById('resultArea').className = 'result-box success';
+                }
+
+                function copyCode(btn, codeId) {
+                    const codeEl = document.getElementById(codeId);
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = codeEl.innerHTML;
+                    let text = tempDiv.textContent || tempDiv.innerText || '';
+                    text = text.replace(/\n\s+/g, '\n').trim();
+
+                    navigator.clipboard.writeText(text).then(() => {
+                        const originalText = btn.textContent;
+                        btn.textContent = '✅ 已复制!';
+                        btn.style.background = 'rgba(166,227,161,0.3)';
+                        setTimeout(() => {
+                            btn.textContent = originalText;
+                            btn.style.background = 'rgba(255,255,255,0.08)';
+                        }, 1500);
+                    }).catch(() => {
+                        const textarea = document.createElement('textarea');
+                        textarea.value = text;
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textarea);
+                        btn.textContent = '✅ 已复制!';
+                        setTimeout(() => { btn.textContent = '📋 复制'; }, 1500);
+                    });
+                }
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    updatePlaceholder('A');
+                    updatePlaceholder('B');
+                });
+
+                document.addEventListener('keydown', function(e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        computeMultiply();
+                    }
+                });
+
+                console.log('📐 矩阵乘法 MATLAB 实验页面已就绪');
+            </script>
+        </body>
+        </html>
